@@ -34,9 +34,14 @@ var HDR = {
         contacts:'contacts', call:'Call' }
 };
 function curLang() {
-  var l = 'uk';
-  try { l = localStorage.getItem('taina_lang') || 'uk'; } catch (e) {}
-  return (l === 'en') ? 'en' : 'uk';
+  /* (01.12.2026) Сайт має десять мов; шапка й вікна поки що лише українською та англійською:
+     українська — для «uk», для всіх інших мов — англійська. Мову визначає index.html
+     (обрана людиною або мова телефона). */
+  var l = null;
+  try { l = localStorage.getItem('taina_lang'); } catch (e) {}
+  if (!l && window.OC_detectLang) l = window.OC_detectLang();
+  if (!l) { var n = String(navigator.language || 'uk').toLowerCase(); l = n.slice(0, 2) === 'uk' ? 'uk' : 'en'; }
+  return (l === 'uk') ? 'uk' : 'en';
 }
 
 /* ───────────────── вміст модалок: UA / EN ───────────────── */
