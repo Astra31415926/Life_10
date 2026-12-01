@@ -13,8 +13,8 @@
 (function () {
 'use strict';
 
-var PHONE_TEL  = '+380682752859';
-var PHONE_TEXT = '068 275 28 59';
+var PHONE_TEL  = '+380635058292';
+var PHONE_TEXT = '063 505 82 92';
 var CARD_NO    = '4874070062500416';
 var CARD_SHOWN = '4874 0700 6250 0416';
 
@@ -66,9 +66,10 @@ var M = {
     contacts:
       '<h2>Контакти</h2><ul class="clist">' +
       '<li><span class="k">Email</span><a href="mailto:bakminsterfuler@gmail.com">bakminsterfuler@gmail.com</a></li>' +
-      '<li><span class="k">Телефон</span><a href="tel:' + PHONE_TEL + '">+380 68 275 28 59</a></li>' +
+      '<li><span class="k">Телефон</span><a href="tel:' + PHONE_TEL + '">+380 63 505 82 92</a></li>' +
       '<li><span class="k">Instagram</span><a href="https://instagram.com/mykhailo_kashkarov" target="_blank" rel="noopener">@mykhailo_kashkarov</a></li>' +
-      '<li><span class="k">OpenSea</span><a href="https://opensea.io/MihailKashkarov" target="_blank" rel="noopener">MihailKashkarov</a></li>' +
+      '<li><span class="k">Telegram</span><a href="https://t.me/mykhailo_kashkarov" target="_blank" rel="noopener">@mykhailo_kashkarov</a></li>' +
+      '<li><span class="k">GitHub</span><a href="https://github.com/Astra31415926" target="_blank" rel="noopener">@Astra31415926</a></li>' +
       '</ul>',
     copied: 'Номер картки скопійовано', copyFail: 'Не вдалося скопіювати'
   },
@@ -88,9 +89,10 @@ var M = {
     contacts:
       '<h2>Contacts</h2><ul class="clist">' +
       '<li><span class="k">Email</span><a href="mailto:bakminsterfuler@gmail.com">bakminsterfuler@gmail.com</a></li>' +
-      '<li><span class="k">Phone</span><a href="tel:' + PHONE_TEL + '">+380 68 275 28 59</a></li>' +
+      '<li><span class="k">Phone</span><a href="tel:' + PHONE_TEL + '">+380 63 505 82 92</a></li>' +
       '<li><span class="k">Instagram</span><a href="https://instagram.com/mykhailo_kashkarov" target="_blank" rel="noopener">@mykhailo_kashkarov</a></li>' +
-      '<li><span class="k">OpenSea</span><a href="https://opensea.io/MihailKashkarov" target="_blank" rel="noopener">MihailKashkarov</a></li>' +
+      '<li><span class="k">Telegram</span><a href="https://t.me/mykhailo_kashkarov" target="_blank" rel="noopener">@mykhailo_kashkarov</a></li>' +
+      '<li><span class="k">GitHub</span><a href="https://github.com/Astra31415926" target="_blank" rel="noopener">@Astra31415926</a></li>' +
       '</ul>',
     copied: 'Card number copied', copyFail: 'Could not copy'
   }
