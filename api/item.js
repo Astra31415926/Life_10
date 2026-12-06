@@ -19,11 +19,11 @@ module.exports = async (req, res) => {
   const word = rec && (rec.title || rec.word) ? (rec.title || rec.word) : 'Орнамент';
   const showWord = secret ? 'Таємний орнамент' : word;
   /* Тексти для пошуку: заголовок вкладки, опис, підпис картинки */
-  const pageTitle = secret ? 'Таємний орнамент — TAINA' : 'Орнамент зі словом «'+word+'» — TAINA';
+  const pageTitle = secret ? 'Таємний орнамент — Ornament Code' : 'Орнамент зі словом «'+word+'» — Ornament Code';
   const imgAlt = secret ? 'Таємний орнамент' : 'Орнамент зі словом '+word;
   const desc = secret
-    ? 'Усередині цього візерунка сховане послання. Наведи камеру — і прочитаєш.'
-    : 'Орнамент зі словом «'+word+'» — вишивка-код TAINA. Слово зашифроване у візерунку: наведіть камеру телефона, і сайт його прочитає.';
+    ? 'Усередині цього візерунка сховане послання. Відкрий сканер на ornamentcode.com — і прочитаєш.'
+    : 'Орнамент зі словом «'+word+'» — орнаментальний код. Слово записане у візерунку, сканер на сайті ornamentcode.com прочитає його назад. Зроби такий самий зі своїм ім\'ям.';
   const img = rec && rec.image_url ? rec.image_url : SITE+'/og-image.png';
   const url = SITE+'/item/'+encodeURIComponent(id);
   const gallery = SITE+'/gallery.html?id='+encodeURIComponent(id);
@@ -47,8 +47,8 @@ module.exports = async (req, res) => {
 (img?'<img src="'+esc(img)+'" alt="'+esc(imgAlt)+'">':'')+
 '<h1>'+esc(showWord)+'</h1>'+
 '<p>'+esc(desc)+'</p>'+
-'<p>Кожна клітинка орнаменту — один біт тексту, тому візерунок можна відсканувати камерою на сайті TAINA. Ви можете <a class="inl" href="'+SITE+'/index.html">створити свій орнамент</a> з будь-яким словом.</p>'+
+'<p>Кожна клітинка орнаменту — один біт тексту, тому візерунок можна прочитати сканером на сайті Ornament Code. Ви можете <a class="inl" href="'+SITE+'/index.html">створити свій орнамент</a> з будь-яким словом.</p>'+
 '<a class="solid" href="'+esc(gallery)+'">Відкрити в галереї</a>'+
-'<a href="'+SITE+'/index.html">Створити свій</a>'+
+'<a href="'+esc(secret?SITE+'/index.html':SITE+'/?w='+encodeURIComponent(word))+'">Створити свій</a>'+
 '</body></html>');
 };

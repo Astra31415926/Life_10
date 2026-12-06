@@ -5055,6 +5055,22 @@ var standalone=(window.navigator.standalone===true)||(window.matchMedia&&matchMe
 var inapp=/Instagram|FBAN|FBAV|FB_IAB|musical_ly|Bytedance|TikTok|trill|Snapchat|Pinterest|Line\/|Twitter|MicroMessenger|CriOS|FxiOS|EdgiOS/i.test(ua);
 if(ios&&!standalone&&!inapp)document.documentElement.style.setProperty('--uabar',(screen.height>=800?46:34)+'px');   /* з «чубчиком» / без (SE) */
 })();
+
+/* ── 15. ПОСИЛАННЯ ?w=СЛОВО (06.12.2026) ───────────────────────────
+   Посилання з піна/поста одразу відкриває генератор з уже вписаним словом:
+   ornamentcode.com/?w=Тихон → у полі «Тихон», орнамент намальований,
+   сканер одразу перевіряє. Людина просто стирає й пише своє. */
+(function(){
+  var w=null;try{w=new URLSearchParams(location.search).get('w');}catch(e){}
+  if(!w)return; w=[...w.trim()].slice(0,40).join(''); if(!w)return;
+  function go(){
+    var el=document.getElementById('txt');if(!el)return;
+    el.value=w;el.dispatchEvent(new Event('input',{bubbles:true}));
+    if(window.OC_autoCheck)setTimeout(function(){OC_autoCheck(true);},400);
+  }
+  if(document.readyState==='complete')setTimeout(go,300);
+  else addEventListener('load',function(){setTimeout(go,300);});
+})();
 </script>
 </body>
 </html>
