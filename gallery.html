@@ -93,6 +93,7 @@ footer{border-top:1px solid var(--line);padding:26px 22px;text-align:center;font
   .hero p{font-size:13px}
   .grid{grid-template-columns:1fr;padding:0 16px 40px;gap:14px}
 }
+.card a.word{display:block;color:inherit;text-decoration:none}
 </style>
 </head>
 <body>
@@ -104,6 +105,7 @@ footer{border-top:1px solid var(--line);padding:26px 22px;text-align:center;font
   <p>Орнаменти, які можна відсканувати та прочитати.</p>
 </div>
 <div class="bar"><div class="count" id="count">Завантаження…</div></div>
+<p style="text-align:center;margin:-6px 0 18px;font-size:14px"><a href="/ornaments" style="color:var(--acc-hot)">Усі орнаменти списком</a> · <a href="imia-v-ornamenti.html" style="color:var(--acc-hot)">Ім'я в орнаменті</a></p>
 <div id="content"><div class="loading"><div class="spin"></div>Читаємо галерею…</div></div>
 <footer>Ornament Code · читабельний орнаментальний код<br>натхнено українською традицією · кожен візерунок можна декодувати</footer>
 
@@ -332,7 +334,7 @@ function renderGallery(items){
     const card=document.createElement('div');card.className='card';
     const cv=document.createElement('canvas');cv.width=cv.height=400;
     card.appendChild(cv);
-    const w=document.createElement('div');w.className='word';w.textContent=rec.title||rec.word;card.appendChild(w);
+    const w=document.createElement('a');w.className='word';w.href='/item/'+encodeURIComponent(rec.id);w.textContent=rec.title||rec.word;w.addEventListener('click',e=>e.preventDefault());card.appendChild(w);
     const meta=document.createElement('div');meta.className='meta';
     const modeLabel={oct:'×8',quad:'×4',half:'×2',row:'×1'}[rec.mode]||rec.mode;
     meta.innerHTML=`<span>${modeLabel}</span>${rec.layers===3?'<span>RGB</span>':''}${rec.lang?`<span>${rec.lang}</span>`:''}`;

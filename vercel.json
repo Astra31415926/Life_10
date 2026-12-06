@@ -1,6 +1,16 @@
 {
   "rewrites": [
-    { "source": "/item/:id", "destination": "/api/item?id=:id" },
-    { "source": "/sitemap.xml", "destination": "/api/sitemap" }
+    {
+      "source": "/item/:id",
+      "destination": "/api/item?id=:id"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    },
+    {
+      "source": "/ornaments",
+      "destination": "/api/list"
+    }
   ]
 }
