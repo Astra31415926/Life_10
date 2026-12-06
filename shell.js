@@ -56,7 +56,8 @@ var M = {
       '<p>Ornament Code — це сканований 2D-код. Дані кодуються двійковою послідовністю, потоком байтів: ' +
       'темний модуль — одиниця, світлий — нуль. Симетрична структура піксельних модулів робить ' +
       'його схожим на український орнамент.</p>' +
-      '<p>Детальний опис методу: <a href="https://zenodo.org/records/21709832" target="_blank" rel="noopener">стаття на Zenodo</a>.</p>',
+      '<p>Детальний опис методу: <a href="https://zenodo.org/records/21709832" target="_blank" rel="noopener">стаття на Zenodo</a>.</p>' +
+      '<p>Ідеї: <a href="imia-v-ornamenti.html">твоє ім\'я в орнаменті</a>.</p>',
     tarif:
       '<h2>Тариф</h2>' +
       '<p>Використання сайту <b>абсолютно безкоштовне</b>.</p>' +
@@ -79,7 +80,8 @@ var M = {
       '<p>Ornament Code is a scannable 2D code. Data is encoded as a binary sequence, a stream of bytes: ' +
       'a dark module is a one, a light module is a zero. The symmetric structure of the pixel modules ' +
       'makes it resemble a Ukrainian ornament.</p>' +
-      '<p>Full description of the method: <a href="https://zenodo.org/records/21709832" target="_blank" rel="noopener">article on Zenodo</a>.</p>',
+      '<p>Full description of the method: <a href="https://zenodo.org/records/21709832" target="_blank" rel="noopener">article on Zenodo</a>.</p>' +
+      '<p>Ideas: <a href="name-in-ornament.html">your name as an ornament</a>.</p>',
     tarif:
       '<h2>Pricing</h2>' +
       '<p>Using the site is <b>completely free</b>.</p>' +

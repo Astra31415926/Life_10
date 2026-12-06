@@ -31,6 +31,8 @@ module.exports = async (req, res) => {
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     url(SITE + '/', newest, 'weekly', '1.0') + '\n' +
     url(SITE + '/gallery.html', newest, 'daily', '0.8') + '\n' +
+    url(SITE + '/imia-v-ornamenti.html', '2026-12-06', 'monthly', '0.9') + '\n' +
+    url(SITE + '/name-in-ornament.html', '2026-12-06', 'monthly', '0.9') + '\n' +
     rows.map(r => url(SITE + '/item/' + encodeURIComponent(r.id), day(r.created_at), 'monthly', '0.6')).join('\n') +
     '\n</urlset>\n';
   res.setHeader('Content-Type', 'application/xml; charset=utf-8');
