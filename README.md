@@ -1,8 +1,8 @@
-## TAINA: Reversible Text-to-Ornament Encoding
+## Ornament Code: Reversible Text-to-Ornament Encoding
 
 **Text that becomes a symmetric ornament — and can be read back.**
 
-taina turns any text into a decorative, mirror-symmetric pattern (bytecode ornament). The ornament is not just an image — it contains the original message and can be decoded by scanning it with a phone camera.
+Ornament Code turns any text into a decorative, mirror-symmetric pattern (bytecode ornament). The ornament is not just an image — it contains the original message and can be decoded with the scanner on [ornamentcode.com](https://www.ornamentcode.com).
 
 🔗 **Live app:** [ornamentcode.com](https://www.ornamentcode.com)
 🖼 **Gallery:** [ornamentcode.com/gallery.html](https://www.ornamentcode.com/gallery.html)
@@ -12,7 +12,9 @@ taina turns any text into a decorative, mirror-symmetric pattern (bytecode ornam
 1. You type a word or message
 2. It becomes a symmetric ornament — instantly, as you type
 3. The ornament can be saved as PNG and shared
-4. Anyone can scan it (camera or file) and read the hidden text
+4. Anyone can read it back with the site scanner (camera or file)
+
+✨ **Your name as an ornament:** [ornamentcode.com/name-in-ornament.html](https://www.ornamentcode.com/name-in-ornament.html) · [українською](https://www.ornamentcode.com/imia-v-ornamenti.html)
 
 Each ornament has a permanent shareable link with a preview card for Telegram, Facebook, etc.
 
@@ -20,7 +22,7 @@ Each ornament has a permanent shareable link with a preview card for Telegram, F
 
 - **Monochrome mode** — single-colour ornament with a palette of colours to choose from
 - **RGB mode** — text is split across three colour channels, producing a multicolour pattern
-- **Camera scanner** — point your phone camera at an ornament to read it instantly
+- **Scanner** — read an ornament with the site's camera scanner, or from a photo or screenshot
 - **Gallery** — publish ornaments to a shared public gallery
 - **Sharing** — each ornament gets a unique URL with Open Graph preview
 
@@ -30,7 +32,7 @@ Each ornament has a permanent shareable link with a preview card for Telegram, F
 
 The same information exists at every step. Nothing is added, nothing is lost. The ornament IS the text.
 
-Symmetry modes: ×8 (octant / snowflake), ×4 (quarter), ×2 (mirror), ×1 (row).
+Symmetry: ×8 (octant / snowflake).
 
 ## Scientific Publication
 
