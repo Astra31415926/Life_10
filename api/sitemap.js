@@ -5,6 +5,8 @@
 const SUPA_URL = 'https://iieahzklwngqugkovhrs.supabase.co';
 const SUPA_KEY = 'sb_publishable_FHtRNaLBvDgDTSLa_8eQnQ_oPMWCIxF';
 const SITE = 'https://www.ornamentcode.com';
+/* сторінки імен /imia/<slug>.html (додано 18.12.2026) */
+const IMIA = ["anastasiia", "anhelina", "andrii", "anna", "artem", "arkhyp", "bohdan", "bohdana", "bohuslav", "valentyn", "varvara", "vasylyna", "viktor", "viktoriia", "vira", "vitalina", "volodymyr", "vsevolod", "viacheslav", "halyna", "hanna", "hlib", "hordii", "danylo", "daryna", "demian", "dzvenyslava", "dzvinka", "diana", "dmytro", "yeva", "yevheniia", "zakhar", "zlatoslava", "zoreslav", "zoriana", "ivan", "iryna", "karpo", "kateryna", "kvitoslava", "kylyna", "kostiantyn", "kseniia", "lada", "les", "lukian", "liubomyr", "liudmyla", "makar", "maksym", "marichka", "mariia", "marko", "marta", "matvii", "melaniia", "mykola", "myron", "myroslava", "mykhailo", "nadiia", "nazar", "nastia", "nataliia", "nina", "oksamyta", "oksana", "oleh", "oleksandr", "oleksii", "olena", "olesia", "olha", "opanas", "orest", "oriana", "ostap", "pelaheia", "pylyp", "platon", "radomyr", "radomyra", "roksolana", "rostyslav", "ruslana", "savelii", "svitlana", "sviatoslav", "serhii", "solomiia", "sofiia", "stepan", "stefaniia", "taras", "tetiana", "tykhon", "uliana", "khrystyna", "yuliia", "yurii", "yaryna", "yaromyr", "yaroslav"];
 
 module.exports = async (req, res) => {
   const rows = [];
@@ -34,6 +36,7 @@ module.exports = async (req, res) => {
     url(SITE + '/imia-v-ornamenti.html', '2026-12-06', 'monthly', '0.9') + '\n' +
     url(SITE + '/name-in-ornament.html', '2026-12-06', 'monthly', '0.9') + '\n' +
     url(SITE + '/ornaments', newest, 'daily', '0.8') + '\n' +
+    IMIA.map(n => url(SITE + '/imia/' + n + '.html', '2026-12-18', 'monthly', '0.8')).join('\n') + '\n' +
     rows.map(r => url(SITE + '/item/' + encodeURIComponent(r.id), day(r.created_at), 'monthly', '0.6')).join('\n') +
     '\n</urlset>\n';
   res.setHeader('Content-Type', 'application/xml; charset=utf-8');
