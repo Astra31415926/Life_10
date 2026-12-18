@@ -839,7 +839,7 @@ body.light-mode #adm-dlg .hint{color:#8a4e00}
   <!-- ПРАВА КОЛОНКА -->
   <section class="cell a-shape">
     <div class="sec-t">Вигляд</div>
-    <div class="volrow" id="row-vol"><span class="lbl" id="vol-lbl">об'єм</span><div class="slrow"><span class="sli" aria-hidden="true">◐</span><input type="range" class="rng" id="vol" min="0" max="100" value="100"></div></div>
+    <div class="volrow" id="row-vol"><span class="lbl" id="vol-lbl">об'єм</span><div class="slrow"><span class="sli" aria-hidden="true">◐</span><input type="range" class="rng" id="vol" min="0" max="100" value="20"></div></div>
     <div class="volrow" id="row-gap"><span class="lbl" id="gap-lbl">просвіти</span><div class="seg" id="gapseg"><button type="button" data-g="0" class="on">як тканина</button><button type="button" data-g="2">колір рамки</button><button type="button" data-g="1">чорні</button></div></div>
     <div class="fabrow adm-only">
       <div class="volrow"><span class="lbl" id="fab-lbl">фактура тканини</span><div class="slrow"><span class="sli" aria-hidden="true">▦</span><input type="range" class="rng" id="fab" min="0" max="100" value="0"></div></div>
@@ -1226,7 +1226,7 @@ function STITCH(){return purpose==='stitch';}
 function PAL(){return STITCH()?SPALS[spI]:PALS[palG].items[palI];}
 let motif='none';         /* який мотив розподіляє фарби */
 let motifK=4;             /* ширина смуги мотиву, у кільцях */
-let volT=100;             /* сила об'єму стібка: 0 — пласкі хрестики, 100 — повний об'єм */
+let volT=20;              /* сила об'єму стібка: 0 — пласкі хрестики, 100 — повний об'єм */
 let gapK=0;               /* просвіти між плитками й бусинами: 0 — колір тканини, 1 — чорні, 2 — колір рамки */
 let fabSoft=100;          /* тканина «як надрукована» (CMYK): 0 — чисті екранні кольори, 100 — повністю */
 let fabLight=0;           /* світлість тканини: −50 темніше … 0 як є … +50 світліше */
@@ -3396,13 +3396,19 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(relayout);
   };
   const close=()=>{pop.classList.add('hide');btn.setAttribute('aria-expanded','false');};
   btn.onclick=e=>{e.stopPropagation();pop.classList.contains('hide')?open():close();};
-  document.addEventListener('click',e=>{if(!pop.classList.contains('hide')&&!e.target.closest('#sm-pop'))close();});
+  document.addEventListener('click',e=>{if(pop.classList.contains('hide'))return;
+    const path=e.composedPath?e.composedPath():[e.target];   /* значок теми міняється під час кліку — дивимось шлях події */
+    if(!path.some(n=>n===pop))close();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
   addEventListener('resize',close);
   addEventListener('scroll',close,{passive:true});
   /* дотик по рядку = дотик по його кнопці */
   pop.querySelectorAll('.sm-row[data-for]').forEach(row=>row.addEventListener('click',e=>{
-    if(e.target.closest('button'))return;
+    /* Кнопка теми під час кліку міняє свій значок, і елемент, по якому клацнули,
+       зникає з DOM — тоді closest('button') нічого не знаходить, і рядок
+       перемикав тему вдруге (назад). Шлях події запам'ятовується на момент кліку. */
+    const path=e.composedPath?e.composedPath():[e.target];
+    if(path.some(n=>n&&n.tagName==='BUTTON'))return;
     const b=$(row.dataset.for);if(b)b.click();}));
   const off=$('sm-adm-off');if(off)off.onclick=e=>{e.stopPropagation();setAdmin(!ADMIN);};
 })();
