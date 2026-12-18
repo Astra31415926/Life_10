@@ -3325,7 +3325,7 @@ function fitStage(){
   const wrap=document.querySelector('.stagewrap');if(!wrap)return;
   const foot=document.querySelector('footer');
   const top=wrap.getBoundingClientRect().top+scrollY;
-  const byH=innerHeight-top-22-((foot&&foot.offsetHeight)||0);
+  const byH=innerHeight-top-22-64-((foot&&foot.offsetHeight)||0);   /* 64 px під полем — постійне місце для «Відкрити посилання» */
   const byW=wrap.clientWidth-2*(48+12);
   const side=Math.floor(Math.max(160,Math.min(byH,byW)));
   root.style.setProperty('--stage-max',side+'px');
@@ -3391,7 +3391,9 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(relayout);
     if(matchMedia('(max-width:820px)').matches)return;
     const r=btn.getBoundingClientRect();
     pop.style.top=Math.round(r.bottom+8)+'px';
-    pop.style.right=Math.max(8,Math.round(innerWidth-r.right))+'px';
+    /* ☰ тепер може стояти біля лівого краю (люкс-шапка) — тоді меню відкривається вправо */
+    if(r.left<innerWidth/2){pop.style.left=Math.max(8,Math.round(r.left))+'px';pop.style.right='auto';}
+    else{pop.style.left='auto';pop.style.right=Math.max(8,Math.round(innerWidth-r.right))+'px';}
     pop.classList.remove('hide');btn.setAttribute('aria-expanded','true');
   };
   const close=()=>{pop.classList.add('hide');btn.setAttribute('aria-expanded','false');};
@@ -3419,7 +3421,9 @@ document.addEventListener('keydown',e=>{
 
 /* — «Відкрити посилання»: кнопка висить під самим полем і росте разом із ним — */
 (function(){
-  const rt=$('rt'),host=document.querySelector('.inbox');if(!rt||!host)return;
+  /* Кнопка висить ПІД ПОЛЕМ ОРНАМЕНТА, у місці, залишеному для неї заздалегідь
+     (див. fitStage): коли вона з'являється, ніщо не зсувається й поле не перекривається. */
+  const rt=$('rt'),host=(!matchMedia('(max-width:820px)').matches&&document.querySelector('.stagebox'))||document.querySelector('.inbox');   /* телефон — як було */if(!rt||!host)return;
   let pill=null;
   function sync(){
     const a=rt.querySelector('a.linkbtn');
@@ -5081,5 +5085,187 @@ if(ios&&!standalone&&!inapp)document.documentElement.style.setProperty('--uabar'
   else addEventListener('load',function(){setTimeout(go,300);});
 })();
 </script>
+<style id="lux">
+/* ═══════════════════════════════════════════════════════════════════
+   ЛЮКС-ОФОРМЛЕННЯ (18.12.2026)
+   Дві теми замість світлої/темної: А — «карбон і золото», Б — «коньячна шкіра».
+   Перемикач теми той самий: колишня «темна» = А, «світла» = Б (Б за замовчуванням).
+   ПОЛЕ ОРНАМЕНТА НЕ ЧІПАЄМО: ні клітинки, ні рамку, ні холст.
+   Кнопки не змінюють свого місця — тільки вигляд.
+   Наведення — м'яке сяйво; увімкнена кнопка горить зеленим фосфором.
+   ═══════════════════════════════════════════════════════════════════ */
+body.lux-a,body.lux-b{background-image:none}
+body.lux-b{background:radial-gradient(ellipse 90% 60% at 50% 0%,#2a1a10,transparent 70%),#1E130D}
+body.lux-a{background:radial-gradient(ellipse 90% 60% at 50% 0%,#17171a,transparent 70%),#0A0A0B}
+:root{--lux-btn:#3A2115;--lux-glow:233,195,138;--lux-ph:#8EF0B8;--lux-ph-rgb:110,240,160}
+body.lux-a{--lux-btn:#1A1A1D;--lux-glow:212,175,106}
+body.lux-b{--lux-btn:#3A2115;--lux-glow:233,195,138}
+
+/* ── ШАПКА ── */
+body.lux-a header,body.lux-b header{background:color-mix(in srgb,var(--ink) 94%,transparent);padding-right:0!important}
+@media(min-width:821px){
+  body.lux-a,body.lux-b{--hdr-h:92px}
+  body.lux-a .nav,body.lux-b .nav{position:relative;padding:12px 84px;gap:12px}
+  body.lux-a .nav-l,body.lux-b .nav-l{justify-content:flex-end;flex-wrap:nowrap;gap:10px}
+  body.lux-a .nav-r,body.lux-b .nav-r{justify-content:flex-start;flex-wrap:nowrap;gap:10px}
+  body.lux-a .phone-num,body.lux-b .phone-num,
+  body.lux-a .nb.phone,body.lux-b .nb.phone{display:none!important}
+  /* «Контакти» — кругла кнопка біля правого краю, дзеркально до ☰ біля лівого */
+  body.lux-a .nb.contacts,body.lux-b .nb.contacts{position:absolute;right:20px;top:50%;transform:translateY(-50%);
+    width:48px;height:48px;padding:0;border-radius:50%;font-size:0;color:var(--parchment)}
+  body.lux-a .nb.contacts::before,body.lux-b .nb.contacts::before{content:'';width:20px;height:20px;background:currentColor;
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='6' width='17' height='12' rx='1.5'/%3E%3Cpath d='M4 7l8 6 8-6'/%3E%3C/svg%3E") center/contain no-repeat;
+            mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='6' width='17' height='12' rx='1.5'/%3E%3Cpath d='M4 7l8 6 8-6'/%3E%3C/svg%3E") center/contain no-repeat}
+  body.lux-a .sm-btn,body.lux-b .sm-btn{left:20px!important;right:auto!important;width:48px;height:48px;border-radius:50%}
+  body.lux-a .roomtab,body.lux-b .roomtab{min-width:168px;text-align:center;border-radius:999px;padding:13px 20px;
+    color:var(--parchment);background:var(--lux-btn);letter-spacing:.14em;font-size:12px}
+}
+/* Логотип не змінюється: той самий знак, чорний ORNAMENT і червоний CODE на світлій табличці —
+   головний елемент шапки і кнопка «на головну». */
+body.lux-a .mark.logo,body.lux-b .mark.logo{background:#F7F2E8;color:#111;border:0;border-radius:14px;padding:14px 32px;
+  box-shadow:0 0 0 1px rgb(var(--lux-glow)),0 0 0 6px var(--ink),0 0 0 7px rgba(var(--lux-glow),.6);transition:box-shadow .3s}
+body.lux-a .mark.logo::after,body.lux-b .mark.logo::after{display:none}
+@media(min-width:821px){body.lux-a .mark.logo svg,body.lux-b .mark.logo svg{height:18px}}
+@media(min-width:821px) and (max-width:1500px){body.lux-a .mark.logo svg,body.lux-b .mark.logo svg{height:14px}}
+body.lux-a .mark.logo:hover,body.lux-b .mark.logo:hover{box-shadow:0 0 0 1px rgb(var(--lux-glow)),0 0 0 6px var(--ink),0 0 0 7px rgb(var(--lux-glow)),0 0 40px rgba(var(--lux-glow),.65)}
+body.lux-a .m-top .m-brand,body.lux-b .m-top .m-brand{background:#F7F2E8;color:#111;border-radius:9px;padding:7px 12px}
+
+/* ── КОЛОНКИ-ПАНЕЛІ зі «строчкою» (ПК) ── */
+@media(min-width:821px){
+  body.lux-a .app,body.lux-b .app{position:relative}
+  body.lux-a .app::before,body.lux-b .app::before,
+  body.lux-a .app::after,body.lux-b .app::after{content:'';grid-row:1/-1;margin:16px 0;border-radius:20px;
+    background:var(--panel);border:1px solid var(--line);z-index:0;pointer-events:none}
+  body.lux-b .app::before,body.lux-b .app::after{outline:1px dashed rgba(240,214,176,.5);outline-offset:-7px;
+    box-shadow:inset 0 1px 0 rgba(255,235,200,.06),0 20px 40px -24px rgba(0,0,0,.8)}
+  body.lux-a .app::before,body.lux-a .app::after{box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+  body.lux-a .app::before,body.lux-b .app::before{grid-column:1;margin-left:16px}
+  body.lux-a .app::after,body.lux-b .app::after{grid-column:3;margin-right:16px}
+  body.lux-a .app>.cell,body.lux-b .app>.cell{position:relative;z-index:1;border-left:0!important;border-right:0!important;
+    padding-left:40px;padding-right:40px}
+  body.lux-a .a-pal,body.lux-b .a-pal,body.lux-a .a-mode,body.lux-b .a-mode,body.lux-a .a-shape,body.lux-b .a-shape{padding-top:36px}
+  body.lux-a .a-stat,body.lux-b .a-stat,body.lux-a .a-syms,body.lux-b .a-syms{padding-bottom:36px}
+}
+
+/* ── ТЕКСТИ ── */
+body.lux-a .sec-t,body.lux-b .sec-t{color:var(--acc);letter-spacing:.28em;font-size:11.5px}
+body.lux-a .sec-t::before,body.lux-b .sec-t::before{border-radius:50%}
+body.lux-a .stat-row b,body.lux-b .stat-row b{color:var(--parchment);font-weight:600}
+body.lux-a .inp,body.lux-b .inp{background:var(--panel)}
+@media(min-width:821px){body.lux-a .inp,body.lux-b .inp{border-radius:999px}
+body.lux-b .inp{outline:1px dashed rgba(240,214,176,.45);outline-offset:-6px}}
+body.lux-a .stage,body.lux-b .stage{border-color:var(--line)}
+
+/* ── КНОПКИ: форма (лише ПК; на телефоні міняється тільки колір) ── */
+@media(min-width:821px){
+body.lux-a .b,body.lux-b .b,body.lux-a .btn-main,body.lux-b .btn-main,body.lux-a .mainbtn,body.lux-b .mainbtn{border-radius:999px}
+body.lux-a .b,body.lux-b .b,body.lux-a .symtab,body.lux-b .symtab,body.lux-a .symgrid button,body.lux-b .symgrid button{background:var(--lux-btn);color:var(--parchment)}
+body.lux-a .b.dicebig,body.lux-b .b.dicebig{border-radius:50%}
+body.lux-a .seg,body.lux-b .seg{border-radius:999px;background:var(--lux-btn)}
+body.lux-a .symtab,body.lux-b .symtab,body.lux-a .symgrid button,body.lux-b .symgrid button{border-radius:14px}
+body.lux-a .arrow,body.lux-b .arrow,body.lux-a .trash,body.lux-b .trash,body.lux-a .rightcol #shape button,body.lux-b .rightcol #shape button,
+body.lux-a .inscan,body.lux-b .inscan{border-radius:50%!important}
+body.lux-a .arrow,body.lux-b .arrow,body.lux-a .trash,body.lux-b .trash{border:1px solid var(--line);background:var(--lux-btn);color:var(--parchment)}
+body.lux-a .rightcol #shape button,body.lux-b .rightcol #shape button{background:var(--lux-btn)!important;color:var(--parchment)!important}
+body.lux-a .trash:hover,body.lux-b .trash:hover{color:var(--parchment)}
+body.lux-a .snd-seg,body.lux-b .snd-seg{border-radius:999px}
+
+body.lux-a .rightcol #shape,body.lux-b .rightcol #shape{background:transparent!important}
+}
+body.lux-a .b,body.lux-b .b,body.lux-a .symtab,body.lux-b .symtab,body.lux-a .symgrid button,body.lux-b .symgrid button{background:var(--lux-btn);color:var(--parchment)}
+
+/* ── СЯЙВО ПРИ НАВЕДЕННІ ── */
+body.lux-a :is(.b,.seg button,.symtab,.symgrid button,.arrow,.trash,.rightcol #shape button,.roomtab,.nb,.sm-btn,.cornbtn,.snd-seg button,.btn-main,.mainbtn,.inscan,.linkpill,.lp-b,.m-ico):not(:disabled),
+body.lux-b :is(.b,.seg button,.symtab,.symgrid button,.arrow,.trash,.rightcol #shape button,.roomtab,.nb,.sm-btn,.cornbtn,.snd-seg button,.btn-main,.mainbtn,.inscan,.linkpill,.lp-b,.m-ico):not(:disabled){
+  transition:box-shadow .25s,border-color .25s,background .25s,color .25s,text-shadow .25s}
+@media(hover:hover){
+body.lux-a :is(.b,.symtab,.symgrid button,.arrow,.trash,.rightcol #shape button,.roomtab,.nb,.sm-btn,.cornbtn,.btn-main,.mainbtn,.inscan,.linkpill):hover:not(:disabled):not(.on),
+body.lux-b :is(.b,.symtab,.symgrid button,.arrow,.trash,.rightcol #shape button,.roomtab,.nb,.sm-btn,.cornbtn,.btn-main,.mainbtn,.inscan,.linkpill):hover:not(:disabled):not(.on){
+  border-color:rgb(var(--lux-glow))!important;color:var(--parchment)!important;
+  box-shadow:0 0 0 1px rgb(var(--lux-glow)),0 0 22px rgba(var(--lux-glow),.5),inset 0 0 14px rgba(var(--lux-glow),.2)!important}
+body.lux-a :is(.seg button,.snd-seg button):hover:not(.on),body.lux-b :is(.seg button,.snd-seg button):hover:not(.on){
+  color:var(--parchment)!important;box-shadow:inset 0 0 16px rgba(var(--lux-glow),.35)!important}
+}
+/* натискання — короткий спалах, без зсуву: кнопки не мають права рухатися */
+body.lux-a :is(.b,.symtab,.symgrid button,.arrow,.trash,.rightcol #shape button,.roomtab,.nb,.sm-btn,.cornbtn,.btn-main,.mainbtn,.inscan,.linkpill):active:not(:disabled),
+body.lux-b :is(.b,.symtab,.symgrid button,.arrow,.trash,.rightcol #shape button,.roomtab,.nb,.sm-btn,.cornbtn,.btn-main,.mainbtn,.inscan,.linkpill):active:not(:disabled){filter:brightness(1.25)}
+
+/* ── УВІМКНЕНА КНОПКА: зелений фосфор ── */
+body.lux-a :is(.b.on,.seg button.on,.symtab.on,.rightcol #shape button.on,.invbtn.on,.snd-seg button.on,.roomtab.on,.lp-b.on,[aria-pressed="true"],[aria-expanded="true"]),
+body.lux-b :is(.b.on,.seg button.on,.symtab.on,.rightcol #shape button.on,.invbtn.on,.snd-seg button.on,.roomtab.on,.lp-b.on,[aria-pressed="true"],[aria-expanded="true"]){
+  background:#10201A!important;border-color:var(--lux-ph)!important;color:#C9FFE0!important;
+  text-shadow:0 0 6px rgba(var(--lux-ph-rgb),.9),0 0 14px rgba(var(--lux-ph-rgb),.5);
+  box-shadow:0 0 0 1px var(--lux-ph),0 0 18px rgba(var(--lux-ph-rgb),.45),inset 0 0 18px rgba(var(--lux-ph-rgb),.28)!important}
+body.lux-a :is(.seg button.on,.snd-seg button.on),body.lux-b :is(.seg button.on,.snd-seg button.on){
+  box-shadow:inset 0 0 0 1px var(--lux-ph),inset 0 0 18px rgba(var(--lux-ph-rgb),.35)!important}
+body.lux-a :is(.b.on,.rightcol #shape button.on,.invbtn.on,[aria-pressed="true"]) svg,
+body.lux-b :is(.b.on,.rightcol #shape button.on,.invbtn.on,[aria-pressed="true"]) svg{filter:drop-shadow(0 0 4px rgba(var(--lux-ph-rgb),.9))}
+
+/* ── «ВІДКРИТИ ПОСИЛАННЯ» — під полем, у заздалегідь залишеному місці ── */
+body.lux-a .linkpill,body.lux-b .linkpill{border-radius:999px;top:calc(100% + 12px);z-index:5;
+  background:var(--acc);color:var(--on-acc);border-color:var(--acc-hot)}
+
+@media(prefers-reduced-motion:reduce){
+  body.lux-a *,body.lux-b *{transition:none!important}
+  body.lux-a .linkpill,body.lux-b .linkpill{animation:none}
+}
+</style>
+
+<script id="lux-js">
+/* ═══ ЛЮКС-ОФОРМЛЕННЯ: теми А/Б, шапка симетрично, тихий клац ═══
+   Оболонка (shell.js) і далі перемикає «темну/світлу» тему й пам'ятає вибір.
+   Тут ми лише перефарбовуємо: темна → А «карбон і золото», світла → Б «коньячна шкіра». */
+(function(){
+  var LUX={
+    a:{ink:'#0A0A0B',panel:'#141416',panel2:'#1C1C1F',parch:'#EFE8D8',muted:'#B9AE96',acc:'#D4AF6A',hot:'#EBCB8B',dim:'#A88D58',line:'rgba(212,175,106,.30)',on:'#0A0A0B'},
+    b:{ink:'#1E130D',panel:'#4A2A1A',panel2:'#3A2115',parch:'#F6EAD7',muted:'#E3CBA8',acc:'#E9C38A',hot:'#F6D9A8',dim:'#CDAA7A',line:'rgba(240,214,176,.45)',on:'#1E130D'}
+  };
+  function want(){
+    var id=null;
+    try{if(window.TainaShell&&TainaShell.theme)id=TainaShell.theme();}catch(e){}
+    if(!id){try{id=localStorage.getItem('taina_theme')||'light';}catch(e){id='light';}}
+    return id==='dark'?'a':'b';
+  }
+  var busy=false;
+  function apply(){
+    if(busy)return;busy=true;
+    try{
+      var k=want(),T=LUX[k],b=document.body,r=b.style;
+      var ok=b.classList.contains('lux-'+k)&&!b.classList.contains('light-mode')&&r.getPropertyValue('--ink').trim().toUpperCase()===T.ink.toUpperCase();
+      if(!ok){
+        b.classList.remove('light-mode');b.classList.toggle('lux-a',k==='a');b.classList.toggle('lux-b',k==='b');
+        r.setProperty('--ink',T.ink);r.setProperty('--panel',T.panel);r.setProperty('--panel2',T.panel2);
+        r.setProperty('--parchment',T.parch);r.setProperty('--muted',T.muted);r.setProperty('--on-acc',T.on);
+        r.setProperty('--acc',T.acc);r.setProperty('--acc-hot',T.hot);r.setProperty('--acc-dim',T.dim);r.setProperty('--line',T.line);
+        window.TAINA_ACC={acc:T.acc,hot:T.hot,dim:T.dim,line:T.line,light:false};
+        if(typeof refreshThemeAccent==='function')refreshThemeAccent();
+      }
+    }finally{busy=false;}
+  }
+  apply();
+  if(window.MutationObserver)new MutationObserver(apply).observe(document.body,{attributes:true,attributeFilter:['class','style']});
+  document.addEventListener('DOMContentLoaded',apply);addEventListener('load',apply);
+
+  /* Шапка симетрично: ☰ · Галерея · Візуалізація | ЛОГОТИП | Проєкт · Тариф · Контакти */
+  function arrange(){
+    if(matchMedia('(max-width:820px)').matches)return;
+    var l=document.querySelector('header .nav-l'),r=document.querySelector('header .nav-r');if(!l||!r)return;
+    var mods=l.querySelectorAll('.roomtab[data-modal]');
+    for(var i=mods.length-1;i>=0;i--)r.insertBefore(mods[i],r.firstChild);
+  }
+  arrange();
+  var hdr=document.getElementById('hdr');
+  if(hdr&&window.MutationObserver)new MutationObserver(arrange).observe(hdr,{childList:true,subtree:true});
+  [100,600,1500].forEach(function(ms){setTimeout(arrange,ms);});
+
+  /* Тихий клац при натисканні кнопки — тільки коли звук увімкнено (☰ → Звук). */
+  document.addEventListener('pointerdown',function(e){
+    var el=e.target.closest&&e.target.closest('button,.roomtab,.mark.logo,.linkpill,.btn-main');
+    if(!el||el.disabled)return;
+    try{if(typeof tone==='function'){tone(2400,.018,.035,'triangle');setTimeout(function(){tone(1200,.03,.025,'sine');},12);}}catch(_){}
+  },true);
+})();
+</script>
+
 </body>
 </html>
