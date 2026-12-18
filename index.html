@@ -5143,6 +5143,9 @@ body.lux-a .m-top .m-brand,body.lux-b .m-top .m-brand{background:#F7F2E8;color:#
   body.lux-a .app::after,body.lux-b .app::after{grid-column:3;margin-right:16px}
   body.lux-a .app>.cell,body.lux-b .app>.cell{position:relative;z-index:1;border-left:0!important;border-right:0!important;
     padding-left:40px;padding-right:40px}
+  /* Палітра розкривається вниз поверх статистики — її комірка має бути вище,
+     інакше блок статистики перекриває кольори й забирає собі кліки. */
+  body.lux-a .app>.a-pal,body.lux-b .app>.a-pal{z-index:3}
   body.lux-a .a-pal,body.lux-b .a-pal,body.lux-a .a-mode,body.lux-b .a-mode,body.lux-a .a-shape,body.lux-b .a-shape{padding-top:36px}
   body.lux-a .a-stat,body.lux-b .a-stat,body.lux-a .a-syms,body.lux-b .a-syms{padding-bottom:36px}
 }
