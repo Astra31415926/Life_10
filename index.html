@@ -40,6 +40,9 @@
     if(own&&localStorage.getItem('taina_owner')!=='1')localStorage.setItem('taina_owner','1');
     if(q!==null){u.searchParams.delete('admin');history.replaceState(null,'',u.pathname+u.search+u.hash);}
   }catch(e){}
+  /* 19.12.2026: режим адміністратора вимкнено для всіх людей (за рішенням автора), щоб не плутатися.
+     Код лишається сплячим: ним користуються лише наші скрипти-рендери (браузер-автомат, navigator.webdriver). */
+  if(!navigator.webdriver){own=false;on=false;}
   window.TAINA_OWNER=own;window.TAINA_ADMIN=on;
   var cl=document.documentElement.classList;
   if(own)cl.add('own');
@@ -3162,7 +3165,7 @@ function bumpField(){const f=$('txt');f.classList.remove('bump');void f.offsetWi
 
 $('txt').oninput=e=>{
   {const v0=e.target.value.trim().toLowerCase();
-   if(v0==='//admin'||v0==='//фвьшт'){e.target.value='';admDoor();return;}}   /* режим адміністратора (і з українською розкладкою) */
+   if(navigator.webdriver&&(v0==='//admin'||v0==='//фвьшт')){e.target.value='';admDoor();return;}}   /* режим адміністратора (і з українською розкладкою) */
   if($('rt'))$('rt').innerHTML='';
   if(e.isTrusted)FMT_LOCK=null;   /* людина править текст — спосіб знову обирається сам */
   const fit=fitBytes(D.single,e.target.value);
@@ -5301,10 +5304,20 @@ body.lux-a .linkpill,body.lux-b .linkpill{border-radius:999px;top:calc(100% + 12
 
   /* — сітка: ширші колонки; ліворуч вигляд, праворуч зміст — */
   html.g1 .app{grid-template-columns:clamp(330px,24vw,470px) minmax(0,1fr) clamp(330px,24vw,470px)!important;
-    grid-template-rows:auto 1fr auto!important;
-    grid-template-areas:"pal center syms" "shape center syms" "shape center stat"!important}
-  html.g1.adm .app{grid-template-rows:auto auto 1fr auto!important;
-    grid-template-areas:"mode center syms" "pal center syms" "shape center syms" "shape center stat"!important}
+    grid-template-rows:minmax(0,1fr) auto!important;
+    grid-template-areas:"pal center syms" "pal center stat"!important}
+  /* 19.12.2026: ліва колонка — одна комірка (палітра + «Вигляд»), гортається сама в собі, тож її висота
+     більше не змінює рядки сітки: поле й права колонка стоять на місці за будь-якої палітри.
+     Сторінка на ПК не прокручується зовсім — немає смуги прокрутки, через яку все зсувалося вбік. */
+  html.g1,html.g1 body{overflow:hidden}
+  html.g1 .app>.a-pal{display:flex;flex-direction:column;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+    scrollbar-width:thin;scrollbar-color:rgba(233,195,138,.45) transparent;padding-bottom:30px}
+  html.g1 .a-pal>.a-shape{grid-area:auto;margin-top:auto;flex:none;border:0!important;outline:0!important;box-shadow:none!important;
+    background:none!important;padding:22px 0 0!important}
+  /* рядок «просвіти» ховається у вишивці й для хрестика — місце під ним лишаємо, щоб повзунок «об'єм» не стрибав */
+  html.g1 .a-pal #row-gap[style*="display: none"]{display:flex!important;visibility:hidden}
+  html.g1.adm .app{grid-template-rows:auto minmax(0,1fr) auto!important;
+    grid-template-areas:"mode center syms" "pal center syms" "pal center stat"!important}
   html.g1 .app>.a-pal,html.g1 .app>.a-syms{padding-top:36px}
   html.g1.adm .app>.a-pal{padding-top:6px}
   html.g1 .app>.a-mode{padding-top:36px}
@@ -5565,6 +5578,7 @@ body.lux-a .linkpill,body.lux-b .linkpill{border-radius:999px;top:calc(100% + 12
   function invLabel(){if(!inv)return;var rgb=false;try{rgb=(layers===3);}catch(e){}
     var l=inv.querySelector('.g1-invl');if(l)l.textContent=rgb?tr('scheme','Схема'):tr('inv','Негатив');}
   function shapeVis(){if(shp)tShape.style.display=shp.style.display==='none'?'none':'';}
+  var lookSec=document.querySelector('.app>.a-shape');if(lookSec)pal.appendChild(lookSec);
 
   /* підписи — мовою сайту */
   function texts(){
