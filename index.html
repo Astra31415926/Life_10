@@ -3610,7 +3610,7 @@ function octGrid(t){
 var SCALE=1;
 function poster(opts){
   opts=opts||{}; var PRINT=!!opts.print, X=PRINT?3:1;
-  var SIG=!!opts.sig, S0=S; if(SIG)S={on:true,v:'none',orn:80,size:66,sp:26,gap1:70,gap2:34};
+  var SIG=!!opts.sig, S0=S; if(SIG)S={on:true,v:'none',orn:80,size:120,sp:26,gap1:80,gap2:40};
   try{
   var text=(D.single||'').replace(/\s+$/,''), chars=Array.from(text), k=chars.length;
   var useRow=(S.v!=='none')&&k>0&&k<=12;
@@ -3787,13 +3787,13 @@ function capTones(){
   cols.forEach(function(c){var l=lumA3(c);if(l<dl){dl=l;dark=c;}});
   if(!dark||contrast(dark,SHEET)<2.5)dark=fall;
   var text=dark;
+  /* колір мотиву — той, що задає сам сайт (A1), але береться найближчий
+     справжній колір з орнаменту (негатив, яскравість, вишивка міняють відтінок) */
   if(typeof motif!=='undefined'&&motif!=='none'){
-    try{var cc=cellCols(),cnt={},best=null,bc=0;
-      CELLS.col.forEach(function(v){var k=String(v);cnt[k]=(cnt[k]||0)+1;});
-      for(var k in cnt){var a=anyRGB(k);
-        if(dist(a,cc.one)<40||dist(a,cc.zero)<40||dist(a,SHEET)<60)continue;
-        if(cnt[k]>bc){bc=cnt[k];best=a;}}
-      if(best&&contrast(best,SHEET)>=1.8)text=best;}catch(e){}
+    try{var m=hex2(A1()), flip=(rgbMask()===7), mf=m.map(function(v){return 255-v;}), best=null, bd=1e9;
+      ornColors().forEach(function(c){var d=Math.min(dist(c,m),flip?dist(c,mf):1e9);if(d<bd){bd=d;best=c;}});
+      if(!best||bd>150)best=flip?mf:m;
+      if(contrast(best,SHEET)>=1.4&&dist(best,SHEET)>=60)text=best;}catch(e){}
   }
   return {text:text,addr:dark};
 }
