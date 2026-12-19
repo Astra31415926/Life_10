@@ -1776,6 +1776,7 @@ function paint(ctx,cell,pad,qz){
      тканини рвуть його на пунктир, тому при «як тканина» рамка й зебра
      лишаються як раніше (BDF=false), а бусини — лише в полі. Чорні просвіти
      й просвіти кольору рамки кільце не рвуть — тоді бусинами і рамка. */
+  gapK=(shape==='circle')?1:0;   /* 19.12.2026: перемикача просвітів немає — у кружечків вони чорні, у квадратів як тканина */
   const GAP=gapK===1?(rgbMask()===7?'#ffffff':'#000000'):gapK===2?RING:FABD;
   const BDF=BD&&gapK!==0;
   /* опорний колір для тонів стібка: клітинка того ж боку коду, що й полотно,
@@ -2545,7 +2546,12 @@ function placeMenu(){
   else{m.style.bottom='auto';m.style.top=Math.round(r.bottom+8)+'px';m.style.maxHeight=Math.max(220,below)+'px';}
 }
 addEventListener('resize',placeMenu);
-/* Звичайному відвідувачу — дві дії: зберегти й опублікувати в галерею.
+/* 19.12.2026: «Схема для вишивки» переїхала сюди, у меню «Зберегти», — для будь-якої палітри. */
+const IC_SPOOL='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M7 4h10M7 20h10M8 4v16M16 4v16M8 9l8 3M8 15l8-3"/></svg>';
+const SCH_FULL={uk:'Схема для вишивки',en:'Cross-stitch chart',ru:'Схема для вышивки',pl:'Wzór do haftu',de:'Stickvorlage',
+  it:'Schema per ricamo',sv:'Broderimönster',fi:'Kirjontamalli',es:'Patrón de bordado',fr:'Grille de broderie'};
+function schFull(){return SCH_FULL[LANG]||SCH_FULL.en;}
+/* Звичайному відвідувачу — дії: зберегти картинку, схема для вишивки, опублікувати в галерею.
    Ім'я файлу, «Для друку» і «Сканувати інше» — лише адміністратору. */
 function openMenu(){
   const m=$('menu');menuOpen=true;m.classList.remove('hide');
@@ -2572,8 +2578,9 @@ function openMenu(){
       $('do-save-print').onclick=e=>goSave('print',e.currentTarget);$('do-publish').onclick=e=>{e.stopPropagation();openPublish()};$('do-scan').onclick=()=>{closeMenu();$('file').click()};setTimeout(()=>{const f=$('fname');if(f){f.focus();f.select()}},40);
     }else{
       const nm=()=>sug.trim().replace(/[\\/:*?"<>|]/g,'_')||'ornament';
-      m.innerHTML=`<div class="row"><button class="b gold" id="do-save">⤓ ${t('save')}</button></div><div class="row"><button class="b" id="do-publish">✦ ${t('pubT')}</button></div><p class="ord-line">${t('ordQ')} <a href="https://t.me/+hmCY-X-wZjgzZmMy" target="_blank" rel="noopener">${t('ordA')}</a></p>`;
+      m.innerHTML=`<div class="row"><button class="b gold" id="do-save">⤓ ${t('saveImg')}</button></div><div class="row"><button class="b" id="do-scheme">${IC_SPOOL} ${schFull()}</button></div><div class="row"><button class="b" id="do-publish">✦ ${t('pubT')}</button></div><p class="ord-line">${t('ordQ')} <a href="https://t.me/+hmCY-X-wZjgzZmMy" target="_blank" rel="noopener">${t('ordA')}</a></p>`;
       $('do-save').onclick=()=>{savePNG(nm());closeMenu()};
+      $('do-scheme').onclick=e=>{e.stopPropagation();closeMenu();openScheme();};
       $('do-publish').onclick=e=>{e.stopPropagation();openPublish()};
     }
   }else{m.innerHTML=`<div class="menu-t">Джерело</div><div class="row"><button class="b gold" id="src-gal">🖼 Обрати файл</button></div>`;$('src-gal').onclick=()=>{closeMenu();$('file').click()};}
@@ -2737,32 +2744,42 @@ function rollDice(){
    «Для вишивки» — три поєднання з реальних матеріалів, під назвою —
    номер канви й номери ниток. «Для екрана» — дванадцять екранних
    палітр і останнім пунктом кольоровий (8 схем). */
+/* 19.12.2026: ОДНА ПАЛІТРА — без «Для екрана / Для вишивки». Усе можна і вишити,
+   і дивитися на екрані, тому палітри з канви стоять серед екранних, схожі — поруч.
+   s — палітра з канви (SPALS), p — екранна [група, номер], rgb — кольоровий. */
+const PAL_ORDER=[{p:[0,0]},{s:0},{s:2},{p:[0,1]},{s:1},{s:3},{p:[0,2]},{p:[0,3]},
+  {p:[1,0]},{p:[1,1]},{p:[1,2]},{p:[2,0]},{p:[2,1]},{p:[2,2]},{p:[3,0]},{p:[3,1]},{rgb:1}];
+function palPos(gi,ii){return PAL_ORDER.findIndex(o=>o.p&&o.p[0]===gi&&o.p[1]===ii);}
 function palItems(){
-  if(STITCH())return SPALS.map((p,i)=>({p,on:i===spI,cols:[p.bg,p.ink].concat(p.mono?[]:[p.ai]),
-    name:(LANG==='en'?p.en:p.uk),
-    sub:'Zweigart '+p.canvas.code+' · DMC '+[p.ink].concat(p.mono?[]:[p.ai]).map(c=>nearestDMC(c).num).join(', '),
-    pick:()=>{spI=i;stitchSync();}}));
-  const out=[];
-  PALS.forEach((g,gi)=>g.items.forEach((p,ii)=>out.push({p,on:layers!==3&&gi===palG&&ii===palI,
-    cols:invert?[p.ink,p.bg,p.ai,p.ab]:[p.bg,p.ink,p.ab,p.ai],name:(LANG==='en'?p.en:p.uk),
-    pick:()=>{palG=gi;palI=ii;if(layers===3)setLayers(1);}})));
-  out.push({rgb:true,on:layers===3,cols:[rgbInk(1,0,0),rgbInk(0,1,0),rgbInk(0,0,1),RGB_INK].map(hexRGB),
-    name:(LANG==='en'?'Colour · 8 schemes':'Кольоровий · 8 схем'),pick:()=>{if(layers!==3)setLayers(3);}});
-  return out;
+  const st=STITCH(), inv=!st&&invert;
+  return PAL_ORDER.map(o=>{
+    if(o.s!=null){const i=o.s,p=SPALS[i];
+      return {p,on:st&&i===spI,cols:[p.bg,p.ink].concat(p.mono?[]:[p.ai]),
+        name:(LANG==='en'?p.en:p.uk),
+        sub:'Zweigart '+p.canvas.code+' · DMC '+[p.ink].concat(p.mono?[]:[p.ai]).map(c=>nearestDMC(c).num).join(', '),
+        pick:()=>{if(!STITCH())setPurpose('stitch');spI=i;stitchSync();}};}
+    if(o.p){const gi=o.p[0],ii=o.p[1],p=PALS[gi].items[ii];
+      return {p,on:!st&&layers!==3&&gi===palG&&ii===palI,
+        cols:inv?[p.ink,p.bg,p.ai,p.ab]:[p.bg,p.ink,p.ab,p.ai],name:(LANG==='en'?p.en:p.uk),
+        pick:()=>{if(STITCH())setPurpose('screen');palG=gi;palI=ii;if(layers===3)setLayers(1);}};}
+    return {rgb:true,on:layers===3,cols:[rgbInk(1,0,0),rgbInk(0,1,0),rgbInk(0,0,1),RGB_INK].map(hexRGB),
+      name:(LANG==='en'?'Colour · 8 schemes':'Кольоровий · 8 схем'),
+      pick:()=>{if(STITCH())setPurpose('screen');if(layers!==3)setLayers(3);}};
+  });
 }
 function palPick(it){
   it.pick(); if(!STITCH()&&it.p&&it.p.mono)motif='none';
   buildSwatches();syncPalRows();syncInv();scannedImg=null;build();readStatus(true);saveState();tone(760,.05,.05);
 }
-/* Вишивка: форма завжди хрестик, негатив і мотив — від палітри. */
+/* Палітра з канви: негатив і мотив — від самої палітри. Форму людина обирає сама:
+   19.12.2026 — вишити можна будь-що, і квадратами, і кружечками, і хрестиками. */
 function stitchSync(){const P=PAL();invert=!!P.neg;
-  if(P.mono)motif='none'; else if(motif==='none')motif='rhomb';
-  shape='cross';syncSeg('shape','s',shape);}
+  if(P.mono)motif='none'; else if(motif==='none')motif='rhomb';}
 function setPurpose(p){
   if(p===purpose)return;
-  if(p==='stitch'){scrLook={shape,invert,motif,layers};purpose='stitch';if(layers===3)setLayers(1);stitchSync();}
-  else{purpose='screen';const s=scrLook||{shape:'square',invert:false,motif:'none',layers:1};
-    shape=s.shape;invert=s.invert;motif=s.motif;syncSeg('shape','s',shape);setLayers(s.layers===3?3:1);}
+  if(p==='stitch'){scrLook={invert,motif,layers};purpose='stitch';if(layers===3)setLayers(1);stitchSync();}
+  else{purpose='screen';const s=scrLook||{invert:false,motif:'none',layers:1};
+    invert=!!s.invert;motif=s.motif||'none';setLayers(s.layers===3?3:1);}
   syncSeg('layers','p',purpose);
   buildSwatches();syncPalRows();syncInv();
 }
@@ -2787,7 +2804,7 @@ function motifIcon(m){
   return cv;
 }
 function buildMotifRow(){const box=$('mot-row');if(!box)return;box.innerHTML='';
-  MOTIFS.filter(m=>!(STITCH()&&!m.f)).forEach(m=>{const b=document.createElement('button');b.type='button';
+  MOTIFS.forEach(m=>{const b=document.createElement('button');b.type='button';
     b.className='motb'+(m.k===motif?' on':'');
     b.appendChild(motifIcon(m));const sp=document.createElement('span');sp.textContent=t('mot_'+m.k);b.appendChild(sp);
     b.onclick=()=>{motif=m.k;buildMotifRow();render();readStatus(true);saveState();tone(700,.05,.05);};
@@ -2807,11 +2824,17 @@ function diceSound(){let i;do{i=Math.floor(Math.random()*DICE_TUNES.length);}whi
   const wave=['sine','triangle','square'][Math.floor(Math.random()*3)], v=wave==='square'?.025:.06;
   for(const [f,t] of DICE_TUNES[i])setTimeout(()=>tone(f,.13,v,wave),t);}
 function rollAll(btn){
-  if(layers===3){let st;do{st=Math.floor(Math.random()*8);}while(st===rgbStep);rgbStep=st;rgbDeg=st*45;}
-  else if(STITCH()){let i;do{i=Math.floor(Math.random()*SPALS.length);}while(i===spI&&SPALS.length>1);spI=i;stitchSync();
+  /* 19.12.2026: одна купка — кубик бере будь-яку з 17 палітр. Кольоровий — одна з них
+     (тоді випадкова з восьми схем); канва трапляється так само часто, як будь-яка екранна. */
+  const nS=SPALS.length, nP=PALS.reduce((n,g)=>n+g.items.length,0), k=Math.floor(Math.random()*(nS+nP+1));
+  if(k===nS+nP){if(STITCH())setPurpose('screen');if(layers!==3)setLayers(3);
+    let st;do{st=Math.floor(Math.random()*8);}while(st===rgbStep);rgbStep=st;rgbDeg=st*45;}
+  else if(k<nS){
+    if(!STITCH())setPurpose('stitch');
+    let i;do{i=Math.floor(Math.random()*nS);}while(i===spI&&STITCH()&&nS>1);spI=i;stitchSync();
     if(!PAL().mono){const fm=MOTIFS.filter(m=>m.f);motif=fm[Math.floor(Math.random()*fm.length)].k;motifK=[3,4,5,6][Math.floor(Math.random()*4)];}}
-  else rollDice();
-  syncInv();buildSwatches();scannedImg=null;render();readStatus(true);saveState();diceSound();
+  else{if(STITCH())setPurpose('screen');if(layers===3)setLayers(1);rollDice();}
+  syncInv();buildSwatches();syncPalRows();scannedImg=null;render();readStatus(true);saveState();diceSound();
   if(btn){btn.classList.remove('spin');void btn.offsetWidth;btn.classList.add('spin');}
 }
 /* ЯКІ РЯДКИ ПАЛІТРИ ПОКАЗУВАТИ.
@@ -2829,9 +2852,12 @@ function syncPalRows(){
   const st=STITCH(), rgb=(layers===3);
   const vis=(id,on)=>{const e=$(id);if(e)e.style.display=on?'':'none';};
   vis('row-pl',true); vis('row-mot',!rgb&&!PAL().mono);
-  vis('scheme-btn',st); vis('scheme-m',st); vis('shape',!st); vis('shape-lbl',!st); vis('invBtn',!st);
-  vis('row-gap',!st&&shape!=='cross');   /* просвіти — лише для квадрата й кружечка */
-  vis('row-fsoft',!st);                  /* «тканина як друк» — лише для екрана */
+  /* 19.12.2026: форма й негатив — для будь-якої палітри. «Схема для вишивки» — теж для будь-якої:
+     на ПК вона в меню «Зберегти», на телефоні — кнопкою біля палітр. Просвітів у меню більше немає:
+     у кружечків вони чорні, у квадратів — як тканина (див. render). */
+  vis('scheme-btn',false); vis('scheme-m',true); vis('shape',true); vis('shape-lbl',true); vis('invBtn',true);
+  vis('row-gap',false);
+  vis('row-fsoft',!st);                  /* «тканина як друк» — лише для екранних палітр */
   $('pal-btn').parentElement.style.visibility='visible';
   craftSync();
 }
@@ -2954,8 +2980,9 @@ function syncInv(){const b=$('invBtn');if(!b)return;const rgb=(layers===3);
   b.title=rgb?t('invRgb'):t('inv');}
 $('invBtn').onclick=()=>{
   if(layers===3){rgbStep=(rgbStep+1)%8;rgbDeg+=45;tone(480+rgbStep*40,.07,.05);}
+  else if(STITCH()){spI=spI^2;stitchSync();buildSwatches();syncPalRows();tone(invert?520:640,.07,.05);}   /* канва: біла ↔ чорна, нитки ті самі */
   else{invert=!invert;buildSwatches();tone(invert?520:640,.07,.05);}
-  syncInv();scannedImg=null;build();readStatus(true);};
+  syncInv();scannedImg=null;build();readStatus(true);saveState();};
 $('clr').onclick=()=>{
   /* прочитаний сканером текст стирають хрестиком — повертаємо те, що людина писала до скану */
   if(scanTxt!==null&&preScan&&D.single===scanTxt){const back=preScan;scanTxt=null;preScan=null;clearTimeout(hTimer);clearTimeout(_bT);_bT=0;
@@ -3037,12 +3064,12 @@ async function tourPlay(){
       await tw(1300);
     },
     async()=>{ if(!ADMIN)return; if(!await look($('layers').children[1],'',run))return; setPurpose('screen'); build(); await tw(1200); },  // 2. для екрана (у кінці показ повертає вишивку)
-    async()=>{ if(!await look(document.getElementById('lux-mode')||$('pal-btn'),'',run))return; tourPal(true); await tw(600); },                    // 3. палітра
-    async()=>{ if(!await look($('pl-list').children[0],'',run))return; tourPick(0,0); await tw(900); },          //    традиційні: червоно-чорна
-    async()=>{ if(!await look($('pl-list').children[1],'',run))return; tourPick(0,1); await tw(1000); },         //    синьо-біла
+    async()=>{ if(!await look($('pl-list'),'',run))return; tourPal(true); await tw(600); },                    // 3. палітра
+    async()=>{ if(!await look($('pl-list').children[palPos(0,0)],'',run))return; tourPick(0,0); await tw(900); },          //    традиційні: червоно-чорна
+    async()=>{ if(!await look($('pl-list').children[palPos(0,1)],'',run))return; tourPick(0,1); await tw(1000); },         //    синьо-біла
     async()=>{ if(!await look($('mot-row').children[1],'',run))return; motif='rhomb'; buildMotifRow(); render(); await tw(1200); },  // мотив
     async()=>{ if(!await look($('mot-row').children[0],'',run))return; motif='none'; buildMotifRow(); render(); await tw(600); },
-    async()=>{ if(!await look(document.getElementById('lux-mode')||$('pal-btn'),'',run))return; tourPal(false); await tw(400); },
+    async()=>{ if(!await look($('pl-list'),'',run))return; tourPal(false); await tw(400); },
     async()=>{ if(!await look($('invBtn'),'',run))return; invert=true; syncInv(); build(); await tw(1500); },   // 4. негатив
     async()=>{ invert=false; syncInv(); build(); await tw(800); },                                              //    позитив
     async()=>{ if(!await look($('shape').children[1],'',run))return; shape='circle'; syncSeg('shape','s',shape); syncPalRows(); render(); await tw(1400); },  // 5. кружечки
@@ -4562,7 +4589,7 @@ window.buildMotifRow=function(){
   var b2=$('mot-row');if(!b2)return;b2.innerHTML='';
   var bw=!!PAL().mono;        /* у чорно-білій мотив неможливий */
   var rgb=(layers===3);
-  MOTIFS.filter(function(m){return m.f;}).concat(MOTIFS.filter(function(m){return !m.f&&!STITCH();})).forEach(function(m){
+  MOTIFS.filter(function(m){return m.f;}).concat(MOTIFS.filter(function(m){return !m.f;})).forEach(function(m){
     var b=document.createElement('button');b.type='button';
     b.className='motb'+(m.k===motif&&!rgb?' on':'')+(((bw||rgb)&&m.f)?' off':'');
     b.title=t('mot_'+m.k);b.setAttribute('aria-label',t('mot_'+m.k));
@@ -4642,15 +4669,15 @@ ph();
 /* ── 12. КУБИК: повний цикл без повторів ───────────────────────── */
 var deck=[],di=0,deckFor='';
 function buildDeck(){
-  deck=[];deckFor=purpose;
-  if(STITCH()){SPALS.forEach(function(p,i){MOTIFS.forEach(function(m){
-      if(p.mono?m.f:!m.f)return; deck.push({st:1,i:i,m:m.k});});});}
-  else PALS.forEach(function(g,gi){g.items.forEach(function(p,ii){
+  deck=[];deckFor='all';   /* 19.12.2026: одна купка — кубик ходить по всіх палітрах разом */
+  SPALS.forEach(function(p,i){MOTIFS.forEach(function(m){
+      if(p.mono?m.f:!m.f)return; deck.push({st:1,i:i,m:m.k});});});
+  PALS.forEach(function(g,gi){g.items.forEach(function(p,ii){
     MOTIFS.forEach(function(m){
       if(p.mono&&m.f)return;                 /* ч/б без мотиву */
       [false,true].forEach(function(nv){deck.push({c:0,gi:gi,ii:ii,m:m.k,nv:nv});});
     });});});
-  if(!STITCH())for(var s=0;s<8;s++)deck.push({c:1,s:s});
+  for(var s=0;s<8;s++)deck.push({c:1,s:s});
   for(var i=deck.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));
     var t=deck[i];deck[i]=deck[j];deck[j]=t;}
   /* Чорно-білу відсуваємо в САМИЙ КІНЕЦЬ: сайт і так стартує з неї,
@@ -4660,11 +4687,12 @@ function buildDeck(){
   di=0;
 }
 function diceCycle(){
-  if(di>=deck.length||deckFor!==purpose)buildDeck();
+  if(di>=deck.length)buildDeck();
   var v=deck[di++];
-  if(v.st){spI=v.i;stitchSync();motif=v.m;motifK=4;buildSwatches();}
-  else if(v.c){setLayers(3);rgbStep=v.s;rgbDeg=v.s*45;}
-  else{setLayers(1);palG=v.gi;palI=v.ii;motif=v.m;motifK=4;invert=v.nv;buildSwatches();}
+  if(v.st){if(!STITCH())setPurpose('stitch');spI=v.i;stitchSync();motif=v.m;motifK=4;buildSwatches();}
+  else if(v.c){if(STITCH())setPurpose('screen');setLayers(3);rgbStep=v.s;rgbDeg=v.s*45;}
+  else{if(STITCH())setPurpose('screen');setLayers(1);palG=v.gi;palI=v.ii;motif=v.m;motifK=4;invert=v.nv;buildSwatches();}
+  syncPalRows();
   syncInv();scannedImg=null;build();readStatus(true);saveState();
   if(typeof diceSound==='function')diceSound();
   if(cur==='color')buildSwatches();
@@ -4742,7 +4770,7 @@ buildDeck();
     if(img&&shotKey===key)return;
     var sv={t:D.single,pu:purpose,si:spI,sh:shape,inv:invert,mo:motif,mk:motifK,ly:layers,sl:scrLook},url='';
     try{
-      isDemo=true;layers=1;purpose='stitch';spI=1;motif='none';stitchSync();
+      isDemo=true;layers=1;purpose='stitch';spI=1;motif='none';stitchSync();shape='cross';
       D.single='Вишиванка';build();url=CV.toDataURL('image/png');
     }catch(e){}
     D.single=sv.t;purpose=sv.pu;spI=sv.si;shape=sv.sh;invert=sv.inv;motif=sv.mo;motifK=sv.mk;layers=sv.ly;scrLook=sv.sl;
@@ -5315,7 +5343,7 @@ body.lux-a .linkpill,body.lux-b .linkpill{border-radius:999px;top:calc(100% + 12
   html.g1 .a-pal>.a-shape{grid-area:auto;margin-top:auto;flex:none;border:0!important;outline:0!important;box-shadow:none!important;
     background:none!important;padding:22px 0 0!important}
   /* рядок «просвіти» ховається у вишивці й для хрестика — місце під ним лишаємо, щоб повзунок «об'єм» не стрибав */
-  html.g1 .a-pal #row-gap[style*="display: none"]{display:flex!important;visibility:hidden}
+  html.g1 .a-pal #row-gap{display:none!important}
   html.g1.adm .app{grid-template-rows:auto minmax(0,1fr) auto!important;
     grid-template-areas:"mode center syms" "pal center syms" "pal center stat"!important}
   html.g1 .app>.a-pal,html.g1 .app>.a-syms{padding-top:36px}
@@ -5442,6 +5470,9 @@ body.lux-a .linkpill,body.lux-b .linkpill{border-radius:999px;top:calc(100% + 12
     border:1px solid var(--line);background:var(--lux-btn,transparent);color:var(--parchment);cursor:pointer;text-decoration:none;box-sizing:border-box}
   html.g1 #lux-bar #scheme-btn[style*="none"]{display:none}
   html.g1 #lux-bar #mainbtn{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+  /* 19.12.2026: меню «Зберегти» як на ескізі В — перший пункт золотий */
+  html.g1 #menu #do-save{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+  html.g1 #menu #do-save:hover{color:var(--on-acc)!important;background:var(--acc-hot)!important;border-color:var(--acc-hot)!important}
   html.g1 #lux-bar #mainbtn:disabled,html.g1 #lux-bar #chk-btn:disabled{opacity:.4;cursor:default}
   html.g1 #lux-bar #mainbtn::after,html.g1 #lux-bar #chk-btn::after{content:attr(data-l)}
   html.g1 #lux-bar #mainbtn svg,html.g1 #lux-bar #chk-btn svg,html.g1 #lux-bar .lb-scan svg{width:18px;height:18px;flex:none}
@@ -5553,21 +5584,15 @@ body.lux-a .linkpill,body.lux-b .linkpill{border-radius:999px;top:calc(100% + 12
   pal.insertBefore(mk('div','g1-gap'),pop);
   var tCol=mk('div','g1-t','<span class="sec-t"></span>');pal.insertBefore(tCol,pop);
   var ds=$('dice-stage');if(ds){ds.innerHTML=WHEEL+'<span></span>';tCol.appendChild(ds);}
-  var mode=mk('div','seg g1-seg');mode.id='lux-mode';
-  var bScr=mk('button','',SV('<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>')+'<span></span>'),
-      bSt=mk('button','',SV('<path d="M7 4h10M7 20h10M8 4v16M16 4v16M8 9l8 3M8 15l8-3"/>')+'<span></span>');
-  bScr.type=bSt.type='button';mode.appendChild(bScr);mode.appendChild(bSt);pal.insertBefore(mode,pop);
-  bScr.onclick=function(){try{setCraft(false);}catch(e){}g1Mode();};
-  bSt.onclick=function(){try{setCraft(true);}catch(e){}g1Mode();};
-  function g1Mode(){var s=false;try{s=STITCH();}catch(e){}bScr.classList.toggle('on',!s);bSt.classList.toggle('on',s);
-    bScr.setAttribute('aria-pressed',!s?'true':'false');bSt.setAttribute('aria-pressed',s?'true':'false');}
+  /* 19.12.2026: перемикача «Для екрана / Для вишивки» більше немає — усі палітри однією купкою */
+  function g1Mode(){}
   var cap=mk('div','g1-cap','<span id="g1-palname"></span>');
   var rpl=$('row-pl');if(rpl&&rpl.parentNode)rpl.parentNode.insertBefore(cap,rpl.nextSibling);
   var inv=$('invBtn');if(inv){var il=mk('span','g1-invl');inv.appendChild(il);cap.appendChild(inv);}
   function palName(){
     var on=document.querySelector('#pl-list .plbtn.on'),nm=$('g1-palname');if(!nm)return;
     var all=document.querySelectorAll('#pl-list .plbtn'),st=false;try{st=STITCH();}catch(e){}
-    all.forEach(function(b,i){b.classList.toggle('g1-rgb',!st&&i===all.length-1);});
+    all.forEach(function(b,i){b.classList.toggle('g1-rgb',i===all.length-1);});
     document.querySelectorAll('#pl-list .plbtn').forEach(function(b){var s=b.querySelector('span:not(.plchips)');if(s){var x=s.cloneNode(true);var sm=x.querySelector('small');var sub=sm?sm.textContent:'';if(sm)sm.remove();b.title=x.textContent.trim()+(sub?' · '+sub:'');}});
     if(!on){nm.textContent='';return;}
     var s=on.querySelector('span:not(.plchips)');if(!s){nm.textContent='';return;}
@@ -5585,8 +5610,6 @@ body.lux-a .linkpill,body.lux-b .linkpill{border-radius:999px;top:calc(100% + 12
     tShape.querySelector('.sec-t').textContent=tr('tForm','Форма');
     tCol.querySelector('.sec-t').textContent=tr('tColor','Колір');
     if(ds){ds.querySelector('span').textContent=tr('diceM','Навмання');ds.title=tr('diceM','Навмання');}
-    bScr.querySelector('span').textContent=tr('rgb','Для екрана');
-    bSt.querySelector('span').textContent=tr('mono','Для вишивки');
     wd.title=tr('diceW','Випадкове слово');wd.setAttribute('aria-label',wd.title);
     if(clr){clr.title=tr('clear','Очистити');clr.setAttribute('aria-label',clr.title);}
     var mb=$('mainbtn');if(mb)mb.setAttribute('data-l',tr('save','Зберегти'));
