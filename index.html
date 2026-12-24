@@ -23,6 +23,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="shell.css">
+<!-- 24.12.2026: перший кадр малюємо лише коли розібрано всю сторінку (і люкс-стилі внизу) —
+     інакше на ПК шапка й колонки «стрибали» (Clarity: зсув макета 0,25). -->
+<link rel="expect" href="#oc-painted" blocking="render">
 <script defer src="shell.js"></script>
 <script>
 /* РЕЖИМ АДМІНІСТРАТОРА. Вмикається ще до малювання сторінки, щоб інтерфейс не мигав.
@@ -66,7 +69,7 @@
 <script>
 /* МОВА САЙТУ (01.12.2026). Якщо людина сама не обирала мову — береться мова телефона.
    Десять мов; інша мова телефона — англійська. Обрана вручну мова пам'ятається (taina_lang). */
-window.OC_LANGS=['uk','en','ru','pl','de','it','sv','fi','es','fr'];
+window.OC_LANGS=['uk','en','ru','pl','cs','de','it','sv','fi','es','fr'];
 window.OC_detectLang=function(){
   var s=null;try{s=localStorage.getItem('taina_lang');}catch(e){}
   if(s&&OC_LANGS.indexOf(s)>=0)return s;
@@ -377,13 +380,13 @@ body.light-mode .mot.on{background:var(--acc);color:var(--on-acc);border-color:v
 /* ═══ ПРИМАРНЕ ДЕМО ═══ напівпрозорі текст і орнамент, плавне розчинення */
 #txt{transition:color .8s}
 body.ghost #txt{color:color-mix(in srgb,var(--parchment) 45%,transparent)}
-#spot{position:fixed;left:50%;top:50%;width:0;height:0;border-radius:50%;pointer-events:none;z-index:8000;
+#spot{position:fixed;left:0;top:0;width:0;height:0;border-radius:50%;pointer-events:none;z-index:8000;transform:translate(50vw,50vh);
   box-shadow:0 0 0 2px color-mix(in srgb,var(--acc-hot) 55%,transparent),0 0 24px 4px color-mix(in srgb,var(--acc) 25%,transparent),
              0 0 0 200vmax rgba(0,0,0,.2);
-  opacity:0;transition:left .6s cubic-bezier(.4,0,.2,1),top .6s cubic-bezier(.4,0,.2,1),
+  opacity:0;transition:transform .6s cubic-bezier(.4,0,.2,1),
              width .6s cubic-bezier(.4,0,.2,1),height .6s cubic-bezier(.4,0,.2,1),opacity .5s}
 #spot.on{opacity:1}
-#spot.fast{transition-duration:.18s,.18s,.18s,.18s,.5s}   /* під час друку коло встигає за буквами */
+#spot.fast{transition-duration:.18s,.18s,.18s,.5s}   /* під час друку коло встигає за буквами */
 
 /* ═══ ЛІЧИЛЬНИК БАЙТІВ ═══ у правому нижньому куті поля */
 .bytes{position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);font-family:var(--mono);
@@ -1022,8 +1025,9 @@ DICT.fr={newWord:"Nouveau mot",camClose:"Fermer l'appareil photo",phM:"Écris ic
  ckScan:"Scan en cours",ckOk:"L'ornement se lit :",ckFail:"Lecture impossible",ckSubFail:"essaie une autre couleur ou un autre aspect",ckBtn:"Vérifier",ckSubIdle:"le scanner relira l'ornement en texte",ckSubOk:"il se lit de même depuis une photo, une capture ou une broderie",chkT:"Vérifier — lire avec le scanner",camTip:"ou choisis une capture →",
  mot_none:"aucun",mot_rhomb:"losanges",mot_square:"cadres",mot_medal:"médaillon",mot_cross:"croix",mot_plus:"plus"};
 /* назви мов у списку й короткі позначки на кнопці */
-const LANG_NAMES={uk:'Українська',en:'English',ru:'Русский',pl:'Polski',de:'Deutsch',it:'Italiano',sv:'Svenska',fi:'Suomi',es:'Español',fr:'Français'};
-const LANG_CODES={uk:'UA',en:'EN',ru:'RU',pl:'PL',de:'DE',it:'IT',sv:'SV',fi:'FI',es:'ES',fr:'FR'};
+DICT.cs={"newWord":"Nové slovo","camClose":"Zavřít fotoaparát","phM":"Piš sem","introM":"Generátor a skener ornamentálního kódu. Je to kód jako QR, ale v podobě symetrického ornamentu. Napiš text — dostaneš kód, který lze vyšít, vytisknout a přečíst skenerem.","diceM":"Náhodně","diceW":"Náhodné slovo","scanL":"Skenovat","secLook":"Vzhled","secSym":"Symboly","pal":"🎨 Paleta","craft":"Na vyšívání","motifL":"motiv","scheme":"Předloha","vol":"reliéf","gap":"mezery","gapF":"jako látka","gapK":"černé","gapR":"barva rámu","sq":"Čtverec","ci":"Kroužek","cr":"Křížek","shapeL":"tvar buňky","inv":"Negativ","invRgb":"Barevné schéma (8 variant)","undo":"Zpět","redo":"Vpřed","clear":"Vymazat","save":"Uložit","theme":"Motiv","menuT":"Menu","langL":"Jazyk","sndL":"Zvuk","snd0":"Vyp.","snd1":"Tiše","snd2":"Nahlas","chars":"Znaků","bytes":"Bajtů","bits":"Datových bitů","field":"Pole","warn":"Více dat, než se vejde do pole","bWarn":"limit — do 100 bajtů","bMax":"limit 100 bajtů vyčerpán","bUnit":"B","openLink":"Otevřít odkaz","tColor":"Barva","tForm":"Tvar","tSyms":"Znaky","tSave":"Uložit","tSaveH":"Uložit a sdílet","tMenu":"Menu webu","mGal":"Galerie","mGalS":"ornamenty, které vytvořili jiní","mName":"Jméno v ornamentu","mNameS":"nápady na dárek a výšivku","mSrv":"Vizualizace","mSrvS":"jak kód vypadá na věcech","mPro":"Projekt","mProS":"co je ornamentální kód","mTar":"Ceník","mTarS":"web je zdarma","mCon":"Kontakt","mConS":"napsat autorovi","saveImg":"Uložit ornament","sigSave":"Uložit s popiskem","sigSub":"text a ornamentcode.com","toGal":"Do galerie","toGalS":"uvidí všichni návštěvníci","ordQ":"Potřebujete to pro tisk ve vysoké kvalitě?","ordA":"Objednat","holdIos":"Podrž prst na obrázku → „Uložit do Fotek“","holdAnd":"Podrž prst na obrázku → „Stáhnout obrázek“","holdApp":"Nefunguje to? Otevři web v běžném prohlížeči: menu ⋯ nahoře → „Otevřít v prohlížeči“.","holdChr":"Otevřít v Chrome","holdX":"Zavřít","first":"Nejdřív něco napiš","pubT":"Zveřejnit v galerii","pubHint":"⚠ Ornamentální kód je otevřený. Tvůj text si může přečíst kdokoli. Nezveřejňuj tajemství.","pubName":"Název (uvidí ho všichni)","pubYes":"✦ Ano, zveřejnit","pubNo":"Zrušit","pubBusy":"Zveřejňuji…","pubOk":"✦ Zveřejněno v galerii!","pubErr":"Chyba","pubNet":"Žádné spojení s galerií","shTitle":"Skenovat kód","shCam":"📷 Fotoaparát","shFile":"🖼 Nahrát z galerie","shFilePc":"🖼 Vybrat soubor","shCancel":"Zrušit","mbSave":"⤓ Uložit","mbScan":"⌖ Skenovat","aimCode":"namiř na kód…","scanning":"skenuji…","fileErr":"soubor se nepodařilo otevřít","chkText":"zkontroluj text","noCode":"Kód nebyl přečten","partRead":"Přečteno částečně — zkontroluj text","cvLoad":"Načítám skener…","cvFailT":"Skener se nenačetl","cvFail":"Zkontroluj internet a zkus to znovu.","tipFar":"V záběru není vidět kód. Přibliž se, aby kód zabíral skoro celý záběr — i se světlým okrajem kolem.","tipFrame":"Vypadá to na odlesk nebo useknutý okraj. Foť bez blesku, bokem ke světlu, s celým rámem kódu v záběru.","tipBlur":"Fotka je příliš malá nebo rozmazaná. Použij větší (od 600 px) a nech fotoaparát zaostřit.","tipColor":"Barvy jsou zkreslené. Foť při rovnoměrném denním světle — žlutá lampa narušuje barevné kanály.","tipSlow":"Obrázek je příliš velký — nestihlo se to. Ořízni ho na kód nebo zmenši.","tipAny":"Zkus to znovu: větší a ostřejší fotka, rovnoměrné světlo bez odlesků, celý rám kódu v záběru.","tipDense":"Vyfoť kód a nahraj fotku — tak se přečte lépe.","camAim":"Namiř fotoaparát na kód","camGal":"Nahrát z galerie","camGalS":"snímek obrazovky nebo fotka kódu","tryAgain":"Zkusit znovu","camDeniedT":"Žádný přístup k fotoaparátu","camDenied":"Povol přístup k fotoaparátu v nastavení prohlížeče a zkus to znovu.","camNoneT":"Fotoaparát nenalezen","camBusyT":"Fotoaparát je obsazený","camBusy":"Používá ho jiná aplikace nebo karta. Zavři ji a zkus to znovu.","camNoApiT":"Fotoaparát není dostupný","camNoApi":"Tento prohlížeč nedává webům přístup k fotoaparátu. Otevři web v Safari nebo Chrome.","camOtherT":"Fotoaparát se neotevřel","camOther":"Zkus to znovu.","camOrM":"Nebo vyber fotku z galerie.","camDoM":"Vyber fotku z galerie.","camOrPc":"Nebo vyber soubor s fotkou kódu.","camDoPc":"Vyber soubor s fotkou kódu.","ckScan":"Skenuji","ckOk":"Ornament se čte:","ckFail":"Nepodařilo se přečíst","ckSubFail":"zkus jinou barvu nebo vzhled","ckBtn":"Zkontrolovat","ckSubIdle":"skener přečte ornament zpět jako text","ckSubOk":"stejně se přečte z fotky, snímku obrazovky nebo výšivky","chkT":"Zkontrolovat — přečíst skenerem","camTip":"nebo vyber snímek obrazovky →","mot_none":"žádný","mot_rhomb":"kosočtverce","mot_square":"rámečky","mot_medal":"medailon","mot_cross":"kříže","mot_plus":"plus"};
+const LANG_NAMES={uk:'Українська',en:'English',ru:'Русский',pl:'Polski',de:'Deutsch',it:'Italiano',sv:'Svenska',fi:'Suomi',es:'Español',fr:'Français',cs:'Čeština'};
+const LANG_CODES={uk:'UA',en:'EN',ru:'RU',pl:'PL',de:'DE',it:'IT',sv:'SV',fi:'FI',es:'ES',fr:'FR',cs:'CS'};
 /* слова для кубика на старті — своєю мовою */
 const DICE_WORDS={
  uk:['Україна','Любов','Мрія','Воля','Доля','Щастя','Надія','Радість','Сонце','Весна','Мама','Дім','Віра','Сила','Мир','Життя','Душа','Серце','Зоря','Небо','Море','Квітка','Пісня','Світло','Диво','Казка','Родина','Дякую','Ніжність','Свобода','Оля','Іван','Марія','Тарас','Софія','Андрій','Олена','Максим','Анна','Богдан'],
@@ -1035,7 +1039,8 @@ const DICE_WORDS={
  sv:['Kärlek','Dröm','Hopp','Lycka','Fred','Sol','Vår','Mamma','Hem','Tro','Kraft','Liv','Själ','Hjärta','Himmel','Hav','Sång','Ljus','Under','Saga','Frihet','Anna','Maria','Erik','Elsa'],
  fi:['Rakkaus','Unelma','Toivo','Onni','Rauha','Aurinko','Kevät','Äiti','Koti','Usko','Voima','Elämä','Sielu','Sydän','Taivas','Meri','Laulu','Valo','Ihme','Satu','Vapaus','Anna','Maria','Mikko','Aino'],
  es:['Amor','Sueño','Esperanza','Felicidad','Paz','Sol','Primavera','Mamá','Hogar','Fe','Fuerza','Vida','Alma','Corazón','Cielo','Mar','Canción','Luz','Milagro','Cuento','Libertad','Ana','María','Pablo','Lucía'],
- fr:['Amour','Rêve','Espoir','Bonheur','Paix','Soleil','Printemps','Maman','Maison','Foi','Force','Vie','Âme','Cœur','Ciel','Mer','Chanson','Lumière','Merveille','Conte','Liberté','Anne','Marie','Louis','Chloé']};
+ fr:['Amour','Rêve','Espoir','Bonheur','Paix','Soleil','Printemps','Maman','Maison','Foi','Force','Vie','Âme','Cœur','Ciel','Mer','Chanson','Lumière','Merveille','Conte','Liberté','Anne','Marie','Louis','Chloé'],
+ cs:['Láska','Sen','Naděje','Štěstí','Mír','Slunce','Jaro','Máma','Domov','Víra','Síla','Život','Duše','Srdce','Nebe','Moře','Píseň','Světlo','Zázrak','Pohádka','Svoboda','Anna','Marie','Jan','Tereza']};
 let LANG=(window.OC_detectLang?OC_detectLang():'uk');
 if(!(window.OC_LANGS||['uk','en']).includes(LANG))LANG='en';
 /* немає слова в обраній мові — англійське (для української — українське) */
@@ -2549,7 +2554,7 @@ addEventListener('resize',placeMenu);
 /* 19.12.2026: «Схема для вишивки» переїхала сюди, у меню «Зберегти», — для будь-якої палітри. */
 const IC_SPOOL='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M7 4h10M7 20h10M8 4v16M16 4v16M8 9l8 3M8 15l8-3"/></svg>';
 const SCH_FULL={uk:'Схема для вишивки',en:'Cross-stitch chart',ru:'Схема для вышивки',pl:'Wzór do haftu',de:'Stickvorlage',
-  it:'Schema per ricamo',sv:'Broderimönster',fi:'Kirjontamalli',es:'Patrón de bordado',fr:'Grille de broderie'};
+  it:'Schema per ricamo',sv:'Broderimönster',fi:'Kirjontamalli',es:'Patrón de bordado',fr:'Grille de broderie',cs:'Předloha na vyšívání'};
 function schFull(){return SCH_FULL[LANG]||SCH_FULL.en;}
 /* Звичайному відвідувачу — дії: зберегти картинку, схема для вишивки, опублікувати в галерею.
    Ім'я файлу, «Для друку» і «Сканувати інше» — лише адміністратору. */
@@ -3014,11 +3019,11 @@ const spot=document.createElement('div'); spot.id='spot'; document.body.appendCh
 function spotTo(el,mode){
   if(!el)return; const r=el.getBoundingClientRect();
   const R=(mode==='cover')?Math.hypot(r.width,r.height)/2+6:Math.max(r.width,r.height)/2+14;
-  spot.style.left=(r.left+r.width/2-R)+'px'; spot.style.top=(r.top+r.height/2-R)+'px';
-  spot.style.width=spot.style.height=(2*R)+'px'; spot.classList.add('on');
+  spotAt(r.left+r.width/2,r.top+r.height/2,R);
 }
 function spotOff(){spot.classList.remove('on');}
-function spotAt(cx,cy,R){spot.style.left=(cx-R)+'px';spot.style.top=(cy-R)+'px';spot.style.width=spot.style.height=(2*R)+'px';spot.classList.add('on');}
+/* рух кола — через transform: так браузер не рахує це «стрибком» сторінки */
+function spotAt(cx,cy,R){spot.style.transform='translate('+(cx-R)+'px,'+(cy-R)+'px)';spot.style.width=spot.style.height=(2*R)+'px';spot.classList.add('on');}
 /* Коло на рядку, де друкується текст. Текст вирівняний по центру поля,
    тож коло стоїть у центрі й розкривається в міру того, як рядок росте. */
 const _mctx=document.createElement('canvas').getContext('2d');
@@ -3337,10 +3342,17 @@ function openLangPop(btn){
     b.className='lp-b'+(l===LANG?' on':'');b.setAttribute('role','menuitem');b.lang=l;
     b.textContent=(l===LANG?'✓ ':'')+LANG_NAMES[l];
     b.onclick=e=>{e.stopPropagation();p.classList.add('hide');setLang(l);};p.appendChild(b);});
-  const r=btn.getBoundingClientRect();
-  p.style.top=Math.round(r.bottom+6)+'px';
-  p.style.right=Math.max(8,Math.round(innerWidth-r.right))+'px';
+  /* Список завжди цілком у межах екрана: спершу пробуємо під кнопкою,
+     вирівняно по її правому краю; не влазить ліворуч — по лівому краю;
+     не влазить донизу — над кнопкою; зовсім мало місця — з прокруткою. */
+  const r=btn.getBoundingClientRect(), M=8;
+  p.style.left='0px';p.style.top='0px';p.style.right='auto';p.style.maxHeight='';
   p.classList.remove('hide');
+  const pw=p.offsetWidth, vw=document.documentElement.clientWidth||innerWidth, vh=innerHeight;
+  let left=r.right-pw; if(left<M)left=r.left; left=Math.max(M,Math.min(left,vw-pw-M));
+  let ph=p.offsetHeight, top=r.bottom+6;
+  if(top+ph>vh-M){const up=r.top-6-ph; if(up>=M)top=up; else{top=Math.max(M,Math.min(top,vh-ph-M)); if(ph>vh-2*M){top=M;p.style.maxHeight=(vh-2*M)+'px';}}}
+  p.style.left=Math.round(left)+'px';p.style.top=Math.round(top)+'px';
 }
 $('langBtn').onclick=e=>{e.stopPropagation();openLangPop(e.currentTarget);};
 applyLang();
@@ -5018,6 +5030,7 @@ window.applyLang=function(){var r=_al2.apply(this,arguments);txtSync();return r;
 .lang-pop{position:fixed;z-index:12000;display:grid;grid-template-columns:1fr 1fr;width:min(320px,calc(100vw - 16px));
   background:var(--panel);border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);border-radius:14px;padding:6px;
   box-shadow:0 12px 34px rgba(0,0,0,.35)}
+.lang-pop{overflow-y:auto;box-sizing:border-box}
 .lang-pop.hide{display:none}
 .lang-pop .lp-b{font-family:var(--sans);font-size:15px;text-align:left;padding:11px 12px;border:0;border-radius:9px;
   background:transparent;color:var(--parchment);cursor:pointer}
@@ -5032,6 +5045,14 @@ window.applyLang=function(){var r=_al2.apply(this,arguments);txtSync();return r;
 .stage.small .veil{gap:5px;padding:10px}
 .stage.small .veil .tip{font-size:12px;line-height:1.35}
 .stage.small .veil .vb{padding:7px 12px;font-size:13px}
+/* 24.12.2026 (Clarity): «Спробувати ще» — велика головна кнопка, «Закрити» — тихий рядок під нею.
+   Дотик будь-куди по табличці теж її закриває. */
+.veil-b{flex-direction:column;align-items:center;gap:4px;margin-top:10px}
+.veil .vb.pri{font-size:17px;padding:15px 30px;min-width:min(240px,80%);border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.veil .vb:not(.pri){border:0;background:transparent;font-weight:600;font-size:14px;padding:10px 18px;opacity:.85;text-decoration:underline;text-underline-offset:3px}
+.stage.small .veil .vb.pri{font-size:15px;padding:12px 22px}
+.stage.small .veil-b{margin-top:6px}
+.stage.failed .stage-cta{visibility:hidden}
 /* — камера: стара маленька кнопка не потрібна, через 3 с — велика підказка — */
 .cam-gal,.cam-tip{display:none!important}
 .cam-help{position:absolute;left:10px;right:10px;bottom:10px;z-index:14;display:none;flex-direction:column;align-items:center;gap:8px;
@@ -5571,7 +5592,8 @@ body.lux-a .linkpill,body.lux-b .linkpill{border-radius:999px;top:calc(100% + 12
     sv:'Skriv ett ord – det blir ett ornament som skannern kan läsa',
     fi:'Kirjoita sana – siitä tulee ornamentti, jonka skanneri lukee',
     es:'Escribe una palabra: se convierte en un ornamento que el escáner lee',
-    fr:'Écris un mot : il devient un ornement que le scanner sait lire'};
+    fr:'Écris un mot : il devient un ornement que le scanner sait lire',
+    cs:'Napiš slovo — stane se ornamentem, který přečte skener'};
   function lang(){try{return LANG;}catch(e){return 'uk';}}
   var SV=function(d,w){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(w||1.8)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';};
   var WHEEL='<svg viewBox="0 0 24 24" aria-hidden="true"><g class="wh-r">'+
@@ -5674,6 +5696,6 @@ body.lux-a .linkpill,body.lux-b .linkpill{border-radius:999px;top:calc(100% + 12
   try{fitStage();}catch(e){}
 })();
 </script>
-
+<div id="oc-painted" hidden></div>
 </body>
 </html>
